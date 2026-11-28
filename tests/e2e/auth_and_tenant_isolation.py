@@ -1,14 +1,16 @@
 import json
+import os
 import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
-BASE_URL = "http://localhost:8080"
+BASE_URL = os.getenv("E2E_BASE_URL", "http://localhost:8080")
+HEALTH_TIMEOUT = float(os.getenv("E2E_HEALTH_TIMEOUT_SECONDS", "120"))
 
 
-def request(path, payload=None, token=None, method=None):
+def request(path, payload=None, token=None, method=None, timeout=5):
     headers = {"Content-Type": "application/json"}
     if token:
         headers["Authorization"] = "Bearer " + token
@@ -19,21 +21,25 @@ def request(path, payload=None, token=None, method=None):
         method=method,
     )
     try:
-        with urllib.request.urlopen(req, timeout=5) as response:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
             return response.status, response.read()
     except urllib.error.HTTPError as error:
         return error.code, error.read()
 
 
 def wait_until_healthy():
-    for _ in range(30):
+    deadline = time.monotonic() + HEALTH_TIMEOUT
+    last_failure = "No health response"
+    while (remaining := deadline - time.monotonic()) > 0:
         try:
-            if request("/health")[0] == 200:
+            status, _ = request("/health", timeout=min(5, remaining))
+            if status == 200:
                 return
-        except (urllib.error.URLError, TimeoutError, ConnectionError):
-            pass
-        time.sleep(2)
-    raise RuntimeError("API did not become healthy")
+            last_failure = f"HTTP {status}"
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+            last_failure = type(error).__name__
+        time.sleep(min(2, max(0, deadline - time.monotonic())))
+    raise RuntimeError(f"API not healthy after {HEALTH_TIMEOUT:g}s: {last_failure}")
 
 
 def expect(path, expected, *, token=None, payload=None, method=None):
