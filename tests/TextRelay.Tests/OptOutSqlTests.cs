@@ -8,6 +8,7 @@ using Sms.Infrastructure.Security;
 
 namespace Sms.Infrastructure.Tests;
 
+[Trait("Category", "Integration")]
 [Collection(PostgresTestCollection.Name)]
 public sealed class OptOutSqlTests
 {
@@ -27,7 +28,7 @@ public sealed class OptOutSqlTests
         await connection.OpenAsync();
         try
         {
-            await connection.ExecuteAsync("INSERT Tenants(Id, Name, IsActive, CreatedAt) VALUES (@Tenant, 'Opt out test', TRUE, CURRENT_TIMESTAMP), (@Other, 'Other opt out test', TRUE, CURRENT_TIMESTAMP);", new { Tenant = tenant, Other = other });
+            await connection.ExecuteAsync("INSERT INTO Tenants(Id, Name, IsActive, CreatedAt) VALUES (@Tenant, 'Opt out test', TRUE, CURRENT_TIMESTAMP), (@Other, 'Other opt out test', TRUE, CURRENT_TIMESTAMP);", new { Tenant = tenant, Other = other });
             await service.AddAsync(tenant, "+15551234567", "Customer request");
 
             Assert.True(await repository.IsBlockedAsync(tenant, "+15551234567"));

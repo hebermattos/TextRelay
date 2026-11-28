@@ -45,14 +45,28 @@ jobs:
           docker exec -i "$POSTGRES_CONTAINER" psql -v ON_ERROR_STOP=1 -U sms -d sms_api_reporting_tests < database/reporting-schema.sql
       - name: Verify webhook and administration persistence against PostgreSQL
         run: dotnet test TextRelay.Api.sln --configuration Release --filter 'Category=Integration' --logger 'trx;LogFileName=postgres.trx' --results-directory TestResults
-      - name: Confirm Bandwidth persistence test ran successfully
+      - name: Confirm required integration tests ran successfully
         shell: pwsh
         run: |
           [xml]$report = Get-Content -Raw TestResults/postgres.trx
-          $case = $report.TestRun.Results.UnitTestResult | Where-Object {
-            $_.testName -eq 'Sms.Infrastructure.Tests.BandwidthWebhookSqlTests.Callbacks_PersistEncryptedSettingsAndIsolateIdempotentHistory'
+          $results = @($report.TestRun.Results.UnitTestResult)
+          $required = @(
+            'BandwidthWebhookSqlTests.Callbacks_PersistEncryptedSettingsAndIsolateIdempotentHistory'
+            'AdministrationSqlTests.Administration_PreservesIsolationSecretsAndSingleDefault'
+            'AdministrationSqlTests.Schema_RejectsInvalidTenantRelationships'
+            'AlertSqlTests.MatchingEvents_AlwaysFireAndPreserveTenantIsolation'
+            'ReportingSqlTests.OverviewProjection_ConvergesWhenDeltasArriveOutOfOrder'
+            'ExampleProviderSeedSqlTests.Seed_CanBeRepeated_EncryptsWithConfiguredKey_AndKeepsTenantIsolation'
+            'OptOutSqlTests.Repository_EncryptsNumbersAndEnforcesTenantIsolation'
+          )
+          foreach ($name in $required) {
+            $case = @($results | Where-Object { $_.testName -eq "Sms.Infrastructure.Tests.$name" })
+            if ($case.Count -ne 1 -or $case[0].outcome -ne 'Passed') {
+              throw "Required integration test did not pass: $name"
+            }
           }
-          if ($case.outcome -ne 'Passed') { throw 'Bandwidth PostgreSQL persistence test did not pass.' }
+          $nonPassing = @($results | Where-Object { $_.outcome -ne 'Passed' })
+          if ($nonPassing.Count -gt 0) { throw 'Integration suite contains non-passing tests.' }
       - name: Upload PostgreSQL test report
         if: always()
         uses: actions/upload-artifact@v6
