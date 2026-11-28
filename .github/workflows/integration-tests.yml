@@ -130,6 +130,10 @@ jobs:
       - name: Show resource diagnostics
         if: failure()
         run: |
+          docker compose ps -a
+          docker compose exec -T postgres pg_isready -U sms || true
+          docker compose exec -T redis redis-cli ping || true
+          docker compose exec -T rabbitmq-1 rabbitmq-diagnostics -q check_running || true
           free -h
           df -h
           docker stats --no-stream || true
