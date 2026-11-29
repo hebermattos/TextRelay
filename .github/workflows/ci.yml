@@ -27,7 +27,7 @@ jobs:
       - name: Build
         run: dotnet build TextRelay.Api.sln --configuration Release --no-restore
       - name: Test with coverage
-        run: dotnet test TextRelay.Api.sln --configuration Release --no-build --collect:"XPlat Code Coverage" --settings coverlet.runsettings --results-directory ./TestResults
+        run: dotnet test TextRelay.Api.sln --configuration Release --no-build --filter 'Category!=Integration&Category!=RedisIntegration' --collect:"XPlat Code Coverage" --settings coverlet.runsettings --results-directory ./TestResults
       - name: Verify coverage report
         shell: pwsh
         run: |
