@@ -350,7 +350,7 @@ dotnet test TextRelay.Api.sln --configuration Release --collect:"XPlat Code Cove
 
 Pushes to `main` build and test the backend and Angular UI and require at least **80% backend line coverage**.
 
-The same CI workflow runs PostgreSQL and Redis integration tests and a Docker Compose bootstrap test that verifies tenant isolation over HTTP. It runs only on pushes to `main` after merges; there is no separate integration workflow or manual trigger.
+The same CI workflow runs PostgreSQL and Redis integration tests and a Docker Compose bootstrap test that starts the entire default stack from fresh volumes, checks every service and initializer, both HAProxy backends, Worker queue consumers, the UI, ClickHouse, HyperDX authentication, all three database schemas, and tenant isolation over HTTP. Optional profiles are not started. To run the startup smoke test locally on a Linux Docker host with a fresh development stack, use `docker compose up -d --build` followed by `python3 tests/e2e/compose_startup.py`. It runs only on pushes to `main` after merges; there is no separate integration workflow or manual trigger.
 
 ## Architecture
 
