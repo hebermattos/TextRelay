@@ -1,7 +1,6 @@
 # TextRelay
 
 [![CI](https://github.com/hebermattos/TextRelay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hebermattos/TextRelay/actions/workflows/ci.yml)
-[![Integration Tests](https://github.com/hebermattos/TextRelay/actions/workflows/integration-tests.yml/badge.svg?branch=main)](https://github.com/hebermattos/TextRelay/actions/workflows/integration-tests.yml)
 ![Coverage](https://img.shields.io/badge/coverage-%E2%89%A580%25-brightgreen?style=flat-square)
 [![Proudly Vibe Coded](https://vibecoded.fyi/badges/flat/main/proudly-vibe-coded.svg)](https://vibecoded.fyi/)
 ![Built with Codex](https://img.shields.io/badge/Built%20with-Codex-000000?style=flat-square&logo=openai&logoColor=white)
@@ -351,7 +350,7 @@ dotnet test TextRelay.Api.sln --configuration Release --collect:"XPlat Code Cove
 
 Pushes to `main` build and test the backend and Angular UI and require at least **80% backend line coverage**.
 
-Pushes to `main` also run PostgreSQL integration tests and a Docker Compose bootstrap test that verifies tenant isolation over HTTP. The integration workflow can also be started manually on `main`.
+The same CI workflow runs PostgreSQL and Redis integration tests and a Docker Compose bootstrap test that verifies tenant isolation over HTTP. It runs only on pushes to `main` after merges; there is no separate integration workflow or manual trigger.
 
 ## Architecture
 

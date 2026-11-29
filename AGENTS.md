@@ -132,7 +132,7 @@ When Codex is being used through an IDE integration:
 - Use a feature/fix branch; never commit directly to `main`.
 - Update `README.md` and Docker test configuration when behavior, configuration, API surface, or bootstrap requirements change.
 - Create a pull request for each completed change and merge it into `main`.
-- Do not run CI for feature branches or pull requests. CI runs only on `main` after the pull request is merged.
+- Use a single CI workflow triggered only by pushes to `main` after pull requests are merged. Do not add feature-branch, pull-request, manual, or independently triggered integration workflows.
 - Prefer squash merge so `main` retains one focused commit per PR.
 - Preserve existing user changes and avoid unrelated refactors.
 - Complete every authorized repository change through the full workflow: create a focused branch, implement and validate the change locally when permitted, open a pull request, and merge it into `main`. Verify the resulting CI run on `main` after the merge.
