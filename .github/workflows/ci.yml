@@ -230,11 +230,11 @@ jobs:
           END $$;
           SQL
           docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U sms -d sms_api_reporting <<'SQL'
-          DO $
+          DO $$
           BEGIN
             IF to_regclass('public.tenantsmsoverview') IS NULL THEN RAISE EXCEPTION 'Reporting schema is missing.'; END IF;
             IF to_regclass('public.reportingsmsmessages') IS NULL THEN RAISE EXCEPTION 'Reporting messages schema is missing.'; END IF;
-          END $;
+          END $$;
           SQL
       - name: Verify administrator password login and tenant separation over HTTP
         run: python3 tests/e2e/auth_and_tenant_isolation.py
@@ -244,7 +244,7 @@ jobs:
         if: failure()
         run: |
           docker compose ps -a
-          docker compose exec -T postgres pg_isready -U sms || true
+          docker compose exec -T postgres pg_isready -U sms -d postgres || true
           docker compose exec -T redis redis-cli ping || true
           docker compose exec -T rabbitmq-1 rabbitmq-diagnostics -q check_running || true
           free -h
