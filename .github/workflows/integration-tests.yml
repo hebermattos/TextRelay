@@ -58,6 +58,7 @@ jobs:
             'ReportingSqlTests.OverviewProjection_ConvergesWhenDeltasArriveOutOfOrder'
             'ExampleProviderSeedSqlTests.Seed_CanBeRepeated_EncryptsWithConfiguredKey_AndKeepsTenantIsolation'
             'OptOutSqlTests.Repository_EncryptsNumbersAndEnforcesTenantIsolation'
+            'SmsMessageConcurrencySqlTests.ConcurrentClaimsAndScheduling_AllowOnlyOneWinner'
           )
           foreach ($name in $required) {
             $case = @($results | Where-Object { $_.testName -eq "Sms.Infrastructure.Tests.$name" })
