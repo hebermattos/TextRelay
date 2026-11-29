@@ -75,6 +75,49 @@ jobs:
           name: postgres-test-results
           path: TestResults/postgres.trx
 
+  redis-integration:
+    name: Redis integration tests
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s --health-timeout=3s --health-retries=10
+    env:
+      SMS_TEST_REDIS: localhost:6379
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - name: Verify Redis atomicity and expiry
+        run: dotnet test TextRelay.Api.sln --configuration Release --filter 'Category=RedisIntegration' --logger 'trx;LogFileName=redis.trx' --results-directory TestResults
+      - name: Confirm required Redis tests passed
+        shell: pwsh
+        run: |
+          [xml]$report = Get-Content -Raw TestResults/redis.trx
+          $results = @($report.TestRun.Results.UnitTestResult)
+          foreach ($name in @('ConcurrentIncrements_AreAtomicAcrossConnections', 'ExpiredCounter_StartsNewWindow')) {
+            $case = @($results | Where-Object { $_.testName -eq "Sms.Infrastructure.Tests.RedisRateLimitIntegrationTests.$name" })
+            if ($case.Count -ne 1 -or $case[0].outcome -ne 'Passed') {
+              throw "Required Redis integration test did not pass: $name"
+            }
+          }
+          if (@($results | Where-Object { $_.outcome -ne 'Passed' }).Count -gt 0) {
+            throw 'Redis integration suite contains non-passing tests.'
+          }
+      - name: Upload Redis test report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: redis-test-results
+          path: TestResults/redis.trx
+
   compose-integration:
     name: Docker Compose end-to-end test
     if: github.ref == 'refs/heads/main'
