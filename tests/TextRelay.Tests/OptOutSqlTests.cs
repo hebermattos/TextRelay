@@ -44,7 +44,7 @@ public sealed class OptOutSqlTests
         }
         finally
         {
-            await connection.ExecuteAsync("DELETE SmsOptOuts WHERE TenantId IN (@Tenant, @Other); DELETE Tenants WHERE Id IN (@Tenant, @Other);", new { Tenant = tenant, Other = other });
+            await connection.ExecuteAsync("DELETE FROM SmsOptOuts WHERE TenantId IN (@Tenant, @Other); DELETE FROM Tenants WHERE Id IN (@Tenant, @Other);", new { Tenant = tenant, Other = other });
         }
     }
 }
